@@ -29,9 +29,9 @@ function showGiftExperience(data,isVoucher) {
   const personalRecipient=isVoucher && data.recipient && data.recipient!=='Alguien especial';
   const title=personalRecipient?esc(data.recipient)+',<br>¡tienes un regalo!':'¡Una sorpresa para ti!';
   const introduction=isVoucher&&data.sender?'Con mucho cariño, de '+esc(data.sender):'Alguien especial quiere regalarte un momento lleno de arte.';
-  render('<div class="experience-wrap"><section class="experience-cover"><div class="experience-art"><img src="/tarjeta-musicala.webp" alt="Caja de regalo de Musicala con un lazo rosa"></div><div class="experience-cover-content"><div class="eyebrow">Un regalo que inspira</div><h1>'+title+'</h1><p>'+introduction+'</p><button class="btn experience-open" id="reveal">Abrir mi regalo <span aria-hidden="true">✦</span></button><small>Hay algo especial esperando por ti</small></div></section></div>');
+  render('<div class="experience-wrap"><section class="experience-cover"><div class="experience-art"><img src="'+esc(assetUrl('/tarjeta-musicala.webp'))+'" alt="Caja de regalo de Musicala con un lazo rosa"></div><div class="experience-cover-content"><div class="eyebrow">Un regalo que inspira</div><h1>'+title+'</h1><p>'+introduction+'</p><button class="btn experience-open" id="reveal">Abrir mi regalo <span aria-hidden="true">✦</span></button><small>Hay algo especial esperando por ti</small></div></section></div>');
   const revealAsset=new Image();
-  revealAsset.src=OPENED_GIFT_IMAGE;
+  revealAsset.src=assetUrl(OPENED_GIFT_IMAGE);
   $('#reveal').onclick=()=>{
     $('#reveal').disabled=true;
     $('.experience-cover').classList.add('is-opening');
@@ -47,7 +47,7 @@ function showGiftExperience(data,isVoucher) {
 function revealGift(data,isVoucher) {
   const personalLabel=isVoucher&&data.sender?'De '+esc(data.sender)+' para ti':'Una dedicatoria especial';
   const details=isVoucher?voucherDetails(data):'<section class="experience-details"><h2>Descubre tu lado creativo</h2><p>En Musicala puedes vivir experiencias de música, danza, teatro y artes visuales. Cuéntanos qué te gustaría explorar.</p><a class="btn experience-whatsapp" href="https://wa.me/573196680098" target="_blank" rel="noopener">Conoce Musicala por WhatsApp ↗</a></section>';
-  render('<div class="experience-wrap experience-revealed"><section class="experience-reveal-hero"><img src="'+OPENED_GIFT_IMAGE+'" alt="Regalo abierto que ilumina música, danza y arte"><div class="experience-hero-text"><div class="eyebrow">Regala arte · Musicala</div><h1>¡El arte te espera!</h1></div></section><section class="experience-message"><div class="eyebrow">'+personalLabel+'</div><p>'+esc(data.text)+'</p></section>'+details+'<div class="experience-signoff"><img src="/logo.png" alt="Musicala"><p>Que este regalo sea el inicio de algo maravilloso.</p></div></div>');
+  render('<div class="experience-wrap experience-revealed"><section class="experience-reveal-hero"><img src="'+esc(assetUrl(OPENED_GIFT_IMAGE))+'" alt="Regalo abierto que ilumina música, danza y arte"><div class="experience-hero-text"><div class="eyebrow">Regala arte · Musicala</div><h1>¡El arte te espera!</h1></div></section><section class="experience-message"><div class="eyebrow">'+personalLabel+'</div><p>'+esc(data.text)+'</p></section>'+details+'<div class="experience-signoff"><img src="'+esc(assetUrl('/logo.png'))+'" alt="Musicala"><p>Que este regalo sea el inicio de algo maravilloso.</p></div></div>');
 }
 
 function voucherDetails(data) {

@@ -10,7 +10,7 @@ function loadPdfLibrary() {
   if (!pdfLibrary) pdfLibrary = new Promise((resolve,reject) => {
     if (window.PDFLib) return resolve(window.PDFLib);
     const script=document.createElement('script');
-    script.src='/pdf-lib.min.js';
+    script.src=assetUrl('/pdf-lib.min.js');
     script.onload=()=>resolve(window.PDFLib);
     script.onerror=()=>{pdfLibrary=null;reject(Error('No se pudo cargar el generador de PDF. Intenta de nuevo.'))};
     document.head.appendChild(script);

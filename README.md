@@ -16,7 +16,13 @@ El formato fijo funciona localmente y no necesita una conexión de IA. Los enlac
 
 ## Para publicar
 
-- Hospeda la app en un servicio con Node.js 22.13+ y HTTPS, con disco persistente (por ejemplo un VPS o servicio de aplicaciones con volumen). No funciona como un sitio estático de GitHub Pages. Puedes usar el Dockerfile incluido. No se publica automáticamente.
+### GitHub Pages
+
+Ejecuta `npm ci` y `npm run build:pages`. Se crea la carpeta `docs/` con la versión estática del editor, PDF interactivo y experiencia del regalo. En GitHub, configura Pages con la rama `main` y la carpeta `/docs`. Los enlaces independientes llevan la dedicatoria comprimida en su fragmento, que queda disponible para cualquier persona que tenga el enlace y no se envía al servidor de alojamiento. Este modo no vincula bonos adquiridos ni habilita la administración de redenciones.
+
+### Servidor de bonos
+
+- Hospeda el servidor de bonos en un servicio con Node.js 22.13+ y HTTPS, con disco persistente (por ejemplo un VPS o servicio de aplicaciones con volumen). Puedes usar el Dockerfile incluido.
 - Configura las variables en el panel del host o en `.env` exclusivamente en el servidor. Cambia `DEMO_MODE=0`, `PUBLIC_URL=https://regalos.imusicala.com` (solo cuando apunte al dominio real y exista), `ADMIN_PASSWORD` (única, segura, mínimo 12 caracteres). El servidor rechaza la clave demo en producción; nunca uses una contraseña compartida públicamente.
 - Configura `DATA_DIR` en el volumen persistente (SQLite y archivos de imagen). No borres esta carpeta ni la incluyas en Git. Respalda el volumen regularmente de forma consistente con SQLite (incluidos los archivos WAL) o copia la base con la API/comando de backup de SQLite.
 - En el panel, captura las condiciones y la vigencia que realmente correspondan a cada bono. Esta app no impone condiciones comerciales no confirmadas por Musicala.
