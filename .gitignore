@@ -2,3 +2,7 @@
 node_modules/
 data/
 *.log
+.firebase-rules-backup/
+.firebase/
+.repo-publicacion/
+firebase-dist/

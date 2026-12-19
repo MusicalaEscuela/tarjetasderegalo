@@ -29,7 +29,7 @@ function inflateMessage(bytes) {
   return output.subarray(0,length);
 }
 
-async function publish(data) {
+export async function publish(data) {
   const text=String(data?.text||'').trim();
   if (!text || text.length>400) throw Error('Escribe una dedicatoria de hasta 400 caracteres.');
   const bytes=new TextEncoder().encode(text);
@@ -40,7 +40,7 @@ async function publish(data) {
   return {url,qr:await QRCode.toDataURL(url,{width:600,margin:4,errorCorrectionLevel:'M'})};
 }
 
-async function open(payload) {
+export async function open(payload) {
   if (!payload || !['t','z'].includes(payload[0])) throw Error('La invitación no es válida.');
   let bytes=decode(payload.slice(1));
   if (payload[0]==='z') bytes=inflateMessage(bytes);

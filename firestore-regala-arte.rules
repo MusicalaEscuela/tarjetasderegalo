@@ -1,0 +1,66 @@
+    // BEGIN REGALA ARTE - isolated gift and access collections.
+    function regalaArteToken(token) {
+      return token.matches('^[A-Za-z0-9_-]{32}$');
+    }
+
+    function regalaArteNotExpired(data) {
+      return data.expiresAt == null || request.time <= data.expiresAt;
+    }
+
+    function regalaArteGiftFields(data) {
+      return data.keys().hasAll(['id', 'product', 'benefit', 'terms', 'sender', 'recipient',
+          'expires', 'expiresAt', 'createdAt', 'status', 'chosenText', 'finalizedAt', 'changedAt'])
+        && data.keys().hasOnly(['id', 'product', 'benefit', 'terms', 'sender', 'recipient',
+          'expires', 'expiresAt', 'createdAt', 'status', 'chosenText', 'finalizedAt', 'changedAt'])
+        && data.id is string && data.id.matches('^MUS-[A-F0-9]{10}$')
+        && data.product is string && data.product.size() > 0 && data.product.size() <= 90
+        && data.benefit is string && data.benefit.size() > 0 && data.benefit.size() <= 400
+        && data.terms is string && data.terms.size() <= 600
+        && data.sender is string && data.sender.size() > 0 && data.sender.size() <= 65
+        && data.recipient is string && data.recipient.size() > 0 && data.recipient.size() <= 65
+        && data.expires is string && data.expires.size() <= 10
+        && (data.expiresAt == null || data.expiresAt is timestamp)
+        && data.createdAt is timestamp && data.chosenText is string && data.chosenText.size() <= 400;
+    }
+
+    match /regalaArteAccess/{code} {
+      allow get: if code.matches('^ML-[A-F0-9]{32}$');
+      allow list: if isAuthorizedUser();
+      allow create: if isAuthorizedUser()
+        && code.matches('^ML-[A-F0-9]{32}$')
+        && request.resource.data.keys().hasOnly(['id', 'token'])
+        && request.resource.data.id is string
+        && request.resource.data.token is string && regalaArteToken(request.resource.data.token)
+        && getAfter(/databases/$(database)/documents/regalaArteGifts/$(request.resource.data.token)).data.id
+           == request.resource.data.id;
+      allow update, delete: if false;
+    }
+
+    match /regalaArteGifts/{token} {
+      allow get: if regalaArteToken(token);
+      allow list: if isAuthorizedUser();
+      allow create: if isAuthorizedUser() && regalaArteToken(token)
+        && regalaArteGiftFields(request.resource.data)
+        && request.resource.data.status == 'issued'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.changedAt == null && request.resource.data.finalizedAt == null
+        && regalaArteNotExpired(request.resource.data);
+      allow update: if regalaArteToken(token) && (
+        (resource.data.status == 'issued' && regalaArteNotExpired(resource.data)
+          && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['status', 'chosenText', 'changedAt', 'finalizedAt'])
+          && request.resource.data.status == 'finalized'
+          && request.resource.data.chosenText is string
+          && request.resource.data.chosenText.size() > 0 && request.resource.data.chosenText.size() <= 400
+          && request.resource.data.changedAt == request.time
+          && request.resource.data.finalizedAt == request.time)
+        || (isAuthorizedUser()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'changedAt'])
+          && request.resource.data.changedAt == request.time
+          && ((resource.data.status == 'finalized' && regalaArteNotExpired(resource.data)
+                && request.resource.data.status == 'redeemed')
+              || (resource.data.status in ['issued', 'finalized'] && request.resource.data.status == 'void')))
+      );
+      allow delete: if false;
+    }
+    // END REGALA ARTE.

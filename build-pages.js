@@ -5,20 +5,23 @@ const path=require('node:path');
 const esbuild=require('esbuild');
 
 async function build() {
-  const output=path.join(__dirname,'docs');
+  const firebase=process.argv.includes('--firebase');
+  const output=path.join(__dirname,firebase?'firebase-dist':'docs');
+  const entry=firebase?'crm-api.js':'pages-api.js';
   fs.mkdirSync(output,{recursive:true});
   const files=['index.html','style.css','app.js','card-template.js','gift-experience.js','invitation-pdf.js','logo.png','tarjeta-musicala.webp','regalo-abierto.webp'];
   for (const name of files) fs.copyFileSync(path.join(__dirname,'public',name),path.join(output,name));
   const indexPath=path.join(output,'index.html');
   const html=fs.readFileSync(indexPath,'utf8')
-    .replace('<head>','<head><base href="./">')
+    .replace('href="/"','href="./"')
     .replace(/(href|src)="\//g,'$1="')
-    .replace('<script defer src="invitation-pdf.js">','<script defer src="pages-api.js"></script><script defer src="invitation-pdf.js">');
+    .replace('<head>',firebase?'<head><base href="/">':'<head><base href="./">')
+    .replace('<script defer src="invitation-pdf.js">','<script defer src="'+entry+'"></script><script defer src="invitation-pdf.js">');
   fs.writeFileSync(indexPath,html);
   fs.copyFileSync(require.resolve('pdf-lib/dist/pdf-lib.min.js'),path.join(output,'pdf-lib.min.js'));
-  await esbuild.build({entryPoints:[path.join(__dirname,'pages-api.js')],bundle:true,minify:true,platform:'browser',format:'iife',outfile:path.join(output,'pages-api.js')});
+  await esbuild.build({entryPoints:[path.join(__dirname,entry)],bundle:true,minify:true,platform:'browser',format:'iife',outfile:path.join(output,entry)});
   fs.writeFileSync(path.join(output,'.nojekyll'),'');
-  console.log('Sitio estático listo en docs/.');
+  console.log('Sitio listo en '+path.basename(output)+'/.');
 }
 
 build().catch(error=>{console.error(error);process.exitCode=1;});

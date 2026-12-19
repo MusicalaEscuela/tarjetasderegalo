@@ -9,9 +9,11 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "test": "node --test tests/*.test.js",
-    "build:pages": "node build-pages.js"
+    "build:pages": "node build-pages.js",
+    "build:firebase": "node build-pages.js --firebase"
   },
   "dependencies": {
+    "firebase": "12.6.0",
     "pako": "2.1.0",
     "pdf-lib": "1.17.1",
     "qrcode": "1.5.4"

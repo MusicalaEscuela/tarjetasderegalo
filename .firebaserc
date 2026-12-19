@@ -1,0 +1,8 @@
+{
+  "projects": {"default": "musicala-crm"},
+  "targets": {
+    "musicala-crm": {
+      "hosting": {"regala-arte": ["musicala-regala-arte"]}
+    }
+  }
+}

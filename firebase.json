@@ -1,0 +1,16 @@
+{
+  "hosting": [{
+    "target": "regala-arte",
+    "public": "firebase-dist",
+    "ignore": ["firebase.json", "**/node_modules/**"],
+    "headers": [
+      {"source": "**", "headers": [
+        {"key": "X-Content-Type-Options", "value": "nosniff"},
+        {"key": "Referrer-Policy", "value": "no-referrer"},
+        {"key": "X-Frame-Options", "value": "DENY"}
+      ]},
+      {"source": "**/*.webp", "headers": [{"key": "Cache-Control", "value": "public, max-age=86400"}]}
+    ],
+    "rewrites": [{"source": "**", "destination": "/index.html"}]
+  }]
+}

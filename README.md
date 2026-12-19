@@ -16,6 +16,14 @@ El formato fijo funciona localmente y no necesita una conexión de IA. Los enlac
 
 ## Para publicar
 
+### Firebase Hosting de Musicala
+
+El sitio publicado es [musicala-regala-arte.web.app](https://musicala-regala-arte.web.app). Usa `musicala-crm` y el destino independiente `regala-arte`. Para actualizar solo este sitio, ejecuta `npm ci`, `npm run build:firebase` y `firebase deploy --only hosting:regala-arte --project musicala-crm`. La aplicación usa el inicio de sesión de Google y la autorización existente del CRM para `/admin`.
+
+Las colecciones `regalaArteGifts` y `regalaArteAccess` conservan los bonos y sus códigos privados. El archivo `firestore-regala-arte.rules` contiene únicamente el bloque de reglas propio de Regala Arte, diseñado para incorporarse a las reglas vigentes del CRM. No es un conjunto de reglas completo y no debe desplegarse como sustitución de las reglas del proyecto. Los respaldos del CRM se mantienen fuera del repositorio público.
+
+Las invitaciones independientes usan enlaces autocontenidos en el fragmento de la URL; los bonos que emite el equipo tienen un enlace único respaldado por Firestore.
+
 ### GitHub Pages
 
 Ejecuta `npm ci` y `npm run build:pages`. Se crea la carpeta `docs/` con la versión estática del editor, PDF interactivo y experiencia del regalo. En GitHub, configura Pages con la rama `main` y la carpeta `/docs`. Los enlaces independientes llevan la dedicatoria comprimida en su fragmento, que queda disponible para cualquier persona que tenga el enlace y no se envía al servidor de alojamiento. Este modo no vincula bonos adquiridos ni habilita la administración de redenciones.
