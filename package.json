@@ -1,0 +1,17 @@
+{
+  "name": "musicala-regala-arte",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicación de tarjetas de regalo personalizadas de Musicala",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1",
+    "qrcode": "1.5.4"
+  }
+}
