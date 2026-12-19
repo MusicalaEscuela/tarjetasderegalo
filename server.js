@@ -51,7 +51,7 @@ if(req.method==='GET'&&route.startsWith('/api/invitation/')){limit('public:'+ip,
 if(req.method==='GET'&&route.startsWith('/api/gift/')){limit('public:'+ip,180);const g=db.prepare('SELECT * FROM gifts WHERE token=?').get(route.split('/')[3]);if(!g||!g.chosenImage||!g.chosenText)fail(404,'Este regalo todavía no está disponible.');return json(res,200,publicView(g))}
 if(req.method==='POST'&&route.startsWith('/api/')){
 checkOrigin(req);const b=await body(req);if(!b||typeof b!=='object'||Array.isArray(b))fail(400,'Solicitud inválida.');
-if(route==='/api/invitations'){limit('invite:'+ip,30,15*60000);const text=dedication(b.text);if(!text||text.length>400)fail(400,'Escribe una dedicatoria de hasta 400 caracteres.');const token=random(24),url=BASE+'/invitacion/'+token;const qr=await QRCode.toDataURL(url,{width:440,margin:4,errorCorrectionLevel:'M'});db.prepare('INSERT INTO invitations VALUES (?, ?, ?)').run(token,text,date());return json(res,201,{url,qr})}
+if(route==='/api/invitations'){admin(req);limit('invite:'+ip,30,15*60000);const text=dedication(b.text);if(!text||text.length>400)fail(400,'Escribe una dedicatoria de hasta 400 caracteres.');const token=random(24),url=BASE+'/invitacion/'+token;const qr=await QRCode.toDataURL(url,{width:440,margin:4,errorCorrectionLevel:'M'});db.prepare('INSERT INTO invitations VALUES (?, ?, ?)').run(token,text,date());return json(res,201,{url,qr})}
 if(route==='/api/admin/login'){limit('login:'+ip,12,15*60000);if(!equal(b.password,PASSWORD))fail(401,'Contraseña incorrecta.');const t=random(32);db.prepare('DELETE FROM sessions WHERE expires<?').run(Date.now());db.prepare('INSERT INTO sessions VALUES (?,?)').run(sha(t),Date.now()+8*3600000);return json(res,200,{token:t})}
 if(route.startsWith('/api/admin/')){
 admin(req);

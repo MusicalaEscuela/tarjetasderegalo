@@ -112,3 +112,16 @@
   .experience-details{padding:20px 17px;border-radius:18px}
   .experience-signoff{padding-top:18px}
 }
+
+/* Public entry: recipients open an issued gift. Creation stays in /admin. */
+.public-gift-home{min-height:calc(100vh - 160px);gap:42px}
+.public-gift-home .hero-copy{max-width:550px}
+.public-gift-home .hero-copy h1{font-size:clamp(42px,6.1vw,80px)}
+.public-gift-home .login-form{margin-top:20px}
+.public-gift-home .hint{font-size:13px;margin-top:16px}
+.public-gift-home .hint a{color:var(--purple);font-weight:650}
+.public-gift-art{overflow:hidden;aspect-ratio:1;max-height:600px;border-radius:32px;box-shadow:0 24px 65px #220a6330;background:#20104b}
+.public-gift-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+.admin-actions{gap:10px;flex-wrap:wrap}
+@media(max-width:850px){.public-gift-home{min-height:auto;gap:24px;padding-top:14px}.public-gift-art{grid-row:1;aspect-ratio:1.45;max-height:350px;width:100%;border-radius:24px}.public-gift-home .hero-copy{grid-row:2;padding:0;max-width:none}.public-gift-home .hero-copy h1{font-size:clamp(40px,10vw,58px);margin-top:10px}.public-gift-home .login-form{margin-top:16px}.admin-actions{width:100%}}
+@media(max-width:600px){.public-gift-art{max-height:245px;border-radius:20px}.public-gift-home{padding:12px 14px 35px;gap:20px}.public-gift-home .hero-copy p{font-size:16px}.public-gift-home .login-form{padding:16px;border-radius:20px}.public-gift-home input{font-size:16px}.public-gift-home .btn{min-height:50px}}

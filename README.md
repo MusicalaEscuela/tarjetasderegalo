@@ -8,7 +8,7 @@ Aplicativo web responsivo para crear tarjetas de regalo con un diseño fijo de M
 2. Descomprime el ZIP. Abre la carpeta Musicala-Regala-Arte.
 3. Haz doble clic en **INICIAR-DEMO.cmd** dentro de la carpeta completa del proyecto. Instalará las dependencias solo cuando se necesiten e iniciará el servidor web. La página para los usuarios se abrirá automáticamente en `http://localhost:3000/`.
 4. Para emitir bonos, el equipo puede escribir directamente `http://localhost:3000/admin` en el navegador y entrar con la contraseña de ejemplo `musicala-demo`. Mantén disponible el servidor mientras uses el aplicativo.
-5. En la página principal, pega una dedicatoria y descarga la invitación PDF o copia su enlace. Si necesitas un bono redimible, emítelo desde /admin, pega la dedicatoria si ya la tienes y pulsa Preparar tarjeta. Finaliza y descarga el PDF con botón, enlace y QR. Puedes guardar también la versión PNG.
+5. En el panel /admin, pulsa Crear invitación, pega la dedicatoria y descarga el PDF o copia su enlace. Si necesitas un bono redimible, emítelo desde /admin, pega la dedicatoria si ya la tienes y pulsa Preparar tarjeta. Finaliza y descarga el PDF con botón, enlace y QR. Puedes guardar también la versión PNG.
 
 **No abras `public/index.html` con Live Server:** Live Server solo sirve archivos estáticos y no ejecuta el backend Node.js que esta aplicación necesita para su API y base de datos. Inicia `INICIAR-DEMO.cmd` y abre `http://localhost:3000/`; deja abierta la ventana del servidor mientras la usas.
 
@@ -20,13 +20,13 @@ El formato fijo funciona localmente y no necesita una conexión de IA. Los enlac
 
 El sitio publicado es [musicala-regala-arte.web.app](https://musicala-regala-arte.web.app). Usa `musicala-crm` y el destino independiente `regala-arte`. Para actualizar solo este sitio, ejecuta `npm ci`, `npm run build:firebase` y `firebase deploy --only hosting:regala-arte --project musicala-crm`. La aplicación usa el inicio de sesión de Google y la autorización existente del CRM para `/admin`.
 
-Las colecciones `regalaArteGifts` y `regalaArteAccess` conservan los bonos y sus códigos privados. El archivo `firestore-regala-arte.rules` contiene únicamente el bloque de reglas propio de Regala Arte, diseñado para incorporarse a las reglas vigentes del CRM. No es un conjunto de reglas completo y no debe desplegarse como sustitución de las reglas del proyecto. Los respaldos del CRM se mantienen fuera del repositorio público.
+Las colecciones `regalaArteGifts` y `regalaArteAccess` conservan los bonos y sus códigos privados, y `regalaArteInvitations` conserva las invitaciones creadas por el equipo. Las reglas vigentes se administran en Firebase, junto con un respaldo local del bloque propio de Regala Arte. El fragmento de reglas nunca debe desplegarse como sustitución de las reglas completas del CRM. Los respaldos del CRM se mantienen fuera del repositorio público.
 
-Las invitaciones independientes usan enlaces autocontenidos en el fragmento de la URL; los bonos que emite el equipo tienen un enlace único respaldado por Firestore.
+La creación de invitaciones está disponible en `/admin` después de iniciar sesión con una cuenta autorizada. Las invitaciones y los bonos tienen enlaces únicos respaldados por Firestore. La página principal permite a los clientes abrir sus bonos mediante el código que les haya compartido Musicala.
 
 ### GitHub Pages
 
-Ejecuta `npm ci` y `npm run build:pages`. Se crea la carpeta `docs/` con la versión estática del editor, PDF interactivo y experiencia del regalo. En GitHub, configura Pages con la rama `main` y la carpeta `/docs`. Los enlaces independientes llevan la dedicatoria comprimida en su fragmento, que queda disponible para cualquier persona que tenga el enlace y no se envía al servidor de alojamiento. Este modo no vincula bonos adquiridos ni habilita la administración de redenciones.
+Ejecuta `npm ci` y `npm run build:pages` para crear una página estática de entrada en `docs/` con acceso al sitio oficial. La creación de invitaciones y la gestión de bonos se realizan en Firebase Hosting.
 
 ### Servidor de bonos
 
@@ -39,7 +39,7 @@ Ejecuta `npm ci` y `npm run build:pages`. Se crea la carpeta `docs/` con la vers
 ## El flujo del bono
 
 1. **Equipo Musicala:** emite un bono con nombre, contenido, condiciones opcionales, remitente, destinatario opcional y vencimiento. Se crean dos secretos aleatorios distintos: acceso privado de personalización y enlace público de recepción. El panel permite copiar el enlace o un mensaje de WhatsApp ya redactado para el cliente.
-2. **Persona que regala:** abre el acceso privado, pega o edita la dedicatoria y obtiene una vista previa con el diseño fijo. También puede crear una invitación independiente sin código desde el inicio, con su propio enlace y QR. Las invitaciones independientes muestran la dedicatoria y la experiencia de Musicala, mientras que los bonos emitidos desde /admin incluyen los servicios adquiridos y la redención.
+2. **Persona que regala:** abre el acceso privado, pega o edita la dedicatoria y obtiene una vista previa con el diseño fijo. El equipo puede crear una invitación independiente desde /admin, con su propio enlace y QR. Las invitaciones independientes muestran la dedicatoria y la experiencia de Musicala, mientras que los bonos emitidos desde /admin incluyen los servicios adquiridos y la redención.
 3. **Tarjeta:** se finaliza una sola vez para los bonos. La invitación se genera en el navegador con el fondo único, logo, dedicatoria, botón interactivo, URL visible y QR. El PDF de una página tiene tres áreas de enlace y una versión PNG de 1080 × 1440 apta para guardar o imprimir.
 4. **Destinatario:** abre el botón del PDF, el enlace directo o escanea el QR. Ve la caja cerrada, descubre el regalo con una nueva ilustración de apertura y confeti, lee la dedicatoria y, en un bono, el contenido, condiciones y vigencia. El botón de WhatsApp prepara el nombre, remitente, servicio y referencia.
 5. **Redención real:** WhatsApp no cambia el estado automáticamente. El equipo verifica la referencia y marca el bono redimido. Un bono redimido, anulado o vencido no ofrece redención activa; la base impide confirmar dos veces la misma redención.

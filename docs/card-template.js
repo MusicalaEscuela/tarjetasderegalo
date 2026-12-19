@@ -176,7 +176,7 @@ async function ensureInvitation(text=selection.text) {
   if (gift && qr) return qr;
   if (gift) throw Error('Finaliza el bono antes de crear la invitación.');
   if (publishedInvitation && publishedText===text) return publishedInvitation;
-  const invitation=await request('/invitations',{text});
+  const invitation=await request('/invitations',{text},true);
   publishedText=text;
   publishedInvitation=invitation;
   updatePreview();
@@ -247,20 +247,30 @@ function deliveryNote() {
 function landing(prefill='') {
   gift = null;
   qr = null;
-  const message = new URLSearchParams(location.search).get('mensaje') || '';
-  selection = {text:message.slice(0,MAX_DEDICATION)};
-  render('<div class="wrap fixed-editor"><div class="studio-head"><div><div class="eyebrow">Un regalo que va más allá</div><h1>Regala algo que se siente.</h1><p>Escribe tu dedicatoria y crea una invitación que se abre con un toque.</p></div></div><div class="studio-grid"><div class="steps"><section class="panel message-panel"><h2>Personaliza tu tarjeta</h2>'+dedicationField(selection.text)+'<div class="card-actions"><button class="btn pink full" id="download">Descargar invitación PDF ↓</button><button class="btn white full mobile-share" id="share-card" hidden>Compartir invitación ↗</button><div class="row secondary-actions"><button class="text-button" id="copy-link">Copiar enlace</button><button class="text-button" id="download-image">Guardar imagen (PNG)</button></div></div><p class="hint">El PDF incluye el botón y el QR para abrir el regalo digital.'+(cfg.pagesOnly?'':' Si tienes un bono de Musicala, usa su código para vincular el regalo adquirido.')+'</p>'+deliveryNote()+'</section>'+(cfg.pagesOnly?'':'<section class="panel access-panel"><h2>¿Tienes un código de regalo?</h2><form id="access"><label class="field">Código de regalo<input id="access-code" placeholder="ML-…" autocomplete="off" required value="'+esc(prefill)+'"></label><button class="btn white full">Abrir mi bono →</button></form></section>')+'</div>'+cardPreview()+'</div></div>');
+  selection = {text:''};
+  const access=cfg.pagesOnly?'<a class="btn pink full" href="https://musicala-regala-arte.web.app/">Ir a Regala Arte ↗</a>':'<form id="access" class="login-form"><label class="field">Código de regalo<input id="access-code" placeholder="ML-…" autocomplete="off" required value="'+esc(prefill)+'"></label><button class="btn pink full">Abrir mi bono →</button></form>';
+  render('<div class="wrap hero public-gift-home"><div class="hero-copy"><div class="eyebrow">Un regalo que inspira</div><h1>El arte es un <em>regalo.</em></h1><p>Si recibiste un regalo de Musicala, abre el enlace de tu invitación o ingresa el código que te compartieron.</p>'+access+'<p class="hint"><a href="https://wa.me/573196680098" target="_blank" rel="noopener">¿Necesitas ayuda con tu regalo? Escríbenos.</a></p></div><div class="public-gift-art"><img src="'+esc(assetUrl(CARD_BACKGROUND))+'" alt="Regalo artístico de Musicala"></div></div>');
+  if($('#access'))$('#access').onsubmit = e => {
+    e.preventDefault();
+    loading(e.target.querySelector('button'),()=>openStudio($('#access-code').value));
+  };
+}
+
+function invitationEditor() {
+  gift=null;
+  qr=null;
+  selection={text:''};
+  publishedInvitation=null;
+  publishedText=null;
+  render('<div class="wrap fixed-editor"><div class="studio-head"><div><div class="eyebrow">Equipo Musicala</div><h1>Crear invitación</h1><p>Escribe la dedicatoria y genera la tarjeta que recibirá esa persona.</p></div><button type="button" class="btn white small" id="back-dashboard">Volver a bonos</button></div><div class="studio-grid"><div class="steps"><section class="panel message-panel"><h2>Dedicatoria de la invitación</h2>'+dedicationField(selection.text)+'<div class="card-actions"><button class="btn pink full" id="download">Descargar invitación PDF ↓</button><button class="btn white full mobile-share" id="share-card" hidden>Compartir invitación ↗</button><div class="row secondary-actions"><button class="text-button" id="copy-link">Copiar enlace</button><button class="text-button" id="download-image">Guardar imagen (PNG)</button></div></div><p class="hint">El PDF incluye el botón y el QR para abrir la invitación.</p>'+deliveryNote()+'</section></div>'+cardPreview()+'</div></div>');
   bindDedication();
+  $('#back-dashboard').onclick=()=>dashboard();
   $('#download').onclick = e => loading(e.target,downloadCard);
   const share=$('#share-card');
   share.hidden=!canShareCard();
   share.onclick=e=>loading(e.target,shareCard);
   $('#copy-link').onclick=e=>loading(e.target,copyInvitation);
   $('#download-image').onclick=e=>loading(e.target,downloadImage);
-  if($('#access'))$('#access').onsubmit = e => {
-    e.preventDefault();
-    loading(e.target.querySelector('button'),()=>openStudio($('#access-code').value));
-  };
 }
 
 async function openStudio(c) {

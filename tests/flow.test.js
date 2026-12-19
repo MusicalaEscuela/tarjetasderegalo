@@ -11,7 +11,8 @@ test('emisión, límites concurrentes, QR, redención, caducidad, persistencia y
  assert.equal((await call('/admin/login',{password:'incorrecta'}))[0],401);
  const [,session]=await call('/admin/login',{password:'musicala-demo'});
  const message='Ma, te amo. ❤️\n¡Feliz Navidad! 🎄🎁';
- const [inviteStatus,invite]=await call('/invitations',{text:message});
+ assert.equal((await call('/invitations',{text:message}))[0],401);
+ const [inviteStatus,invite]=await call('/invitations',{text:message},session.token);
  assert.equal(inviteStatus,201);
  assert.ok(invite.qr.startsWith('data:image/png;base64,'));
  assert.equal((await call('/invitation/'+invite.url.split('/').pop()))[1].text,message);

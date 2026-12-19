@@ -1,8 +1,8 @@
 import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged} from 'firebase/auth';
-import {getFirestore,collection,doc,getDoc,getDocs,query,limit,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'firebase/firestore';
+import {getFirestore,collection,doc,getDoc,getDocs,setDoc,query,limit,runTransaction,writeBatch,serverTimestamp,Timestamp} from 'firebase/firestore';
 import QRCode from 'qrcode';
-import {publish,open} from './pages-api.js';
+import './pages-api.js';
 
 const app=initializeApp({
   apiKey:'AIzaSyCj78u6_-jdAwZj3aN3Sx6LcpitLiwnsy0',
@@ -17,6 +17,7 @@ const db=getFirestore(app);
 const origin=location.origin;
 const gifts=collection(db,'regalaArteGifts');
 const access=collection(db,'regalaArteAccess');
+const invitations=collection(db,'regalaArteInvitations');
 const authReady=new Promise(resolve=>{
   const unsubscribe=onAuthStateChanged(auth,()=>{unsubscribe();resolve()});
 });
@@ -83,6 +84,28 @@ async function login() {
     throw Error('Esta cuenta no está autorizada para administrar bonos de Musicala.');
   }
   return {token:'firebase'};
+}
+
+async function createInvitation(data) {
+  await requireAdmin();
+  const message=dedication(data.text);
+  if(!message)throw Error('Escribe una dedicatoria.');
+  const token=randomToken();
+  await setDoc(doc(invitations,token),{text:message,createdAt:serverTimestamp()});
+  const url=origin+'/invitacion/'+token;
+  return {url,qr:await QRCode.toDataURL(url,{width:600,margin:4,errorCorrectionLevel:'M'})};
+}
+
+async function readInvitation(identifier) {
+  let token=identifier;
+  if(!/^[A-Za-z0-9_-]{32}$/.test(token)) {
+    if(!/^[tz][A-Za-z0-9_-]{1,2400}$/.test(token))throw Error('Esta invitación no está disponible.');
+    const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
+    token=[...new Uint8Array(hash)].map(value=>value.toString(16).padStart(2,'0')).join('');
+  }
+  const snapshot=await getDoc(doc(invitations,token));
+  if(!snapshot.exists())throw Error('Esta invitación no está disponible.');
+  return {text:snapshot.data().text,url:origin+'/invitacion/'+identifier};
 }
 
 async function openCode(input) {
@@ -164,8 +187,8 @@ window.crmApi={async request(route,data) {
     if(route==='/admin/gifts')return listGifts();
     if(route==='/admin/create')return createGift(data);
     if(route==='/admin/status')return updateGift(data);
-    if(route==='/invitations')return publish(data);
-    if(route.startsWith('/invitation/'))return open(route.slice('/invitation/'.length));
+    if(route==='/invitations')return await createInvitation(data);
+    if(route.startsWith('/invitation/'))return await readInvitation(route.slice('/invitation/'.length));
     if(route==='/studio/open')return openCode(data.code);
     if(route==='/studio/finalize')return finalize(data);
     if(route==='/studio/qr'){
